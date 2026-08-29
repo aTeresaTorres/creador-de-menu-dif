@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador de Menú DIF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --font-main: 'Arial Custom', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Panel de controles */
+    .controls {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 320px;
+    }
+
+    .controls h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #c2185b;
+    }
+
+    /* Plantilla para renderizar el Menú */
+    .canvas-container {
+      background: white;
+      width: 500px;
+      height: 700px;
+      padding: 40px 35px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Encabezado */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .logo {
+      font-size: 42px;
+      font-weight: 900;
+      color: #e6007e;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+
+    .date-box {
+      text-align: right;
+      font-size: 14px;
+      font-weight: bold;
+      color: #222;
+      line-height: 1.2;
+    }
+
+    .date-box .subtitle {
+      color: #e6007e;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    .main-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #111;
+      margin: 15px 0 20px 0;
+    }
+
+    /* Lista de Días */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      height: 48px;
+    }
+
+    .day-badge {
+      width: 32%;
+      height: 100%;
+      border-radius: 25px 0 0 25px;
+      display: flex;
+      align-items: center;
+      padding-left: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #111;
+      box-sizing: border-box;
+      text-transform: uppercase;
+    }
+
+    .day-content {
+      width: 68%;
+      height: 100%;
+      background-color: #f2edf3;
+      border-radius: 0 25px 25px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      font-size: 13px;
+      color: #222;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    /* Colores por día */
+    .bg-lunes { background-color: #ffb05c; }
+    .bg-martes { background-color: #8ce667; }
+    .bg-miercoles { background-color: #fdf063; }
+    .bg-jueves { background-color: #ff7bc3; }
+    .bg-viernes { background-color: #6ee3fb; }
+
+    /* Pie de página */
+    .footer-note {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: #222;
+      margin-top: 10px;
+    }
+
+    .fee-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .fee-label {
+      font-size: 16px;
+      font-weight: bold;
+      color: #111;
+      width: 140px;
+      text-align: right;
+      line-height: 1.1;
+    }
+
+    .fee-amount {
+      font-size: 42px;
+      font-weight: bold;
+      color: #e6007e;
+    }
+
+    .fee-unit {
+      font-size: 16px;
+      font-weight: bold;
+      color: #111;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+        align-items: center;
+        padding: 16px;
+      }
+
+      .controls {
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .canvas-container {
+        margin-top: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <h2>Datos del Menú</h2>
+    
+    <div class="form-group">
+      <label>Rango de Fechas:</label>
+      <input type="text" id="in-semana" value="31 DE AGOSTO AL 4 DE SEPTIEMBRE" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Lunes:</label>
+      <input type="text" id="in-lunes" value="Sopa de fideo con verduras" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Martes:</label>
+      <input type="text" id="in-martes" value="Torta de huevo con salsa roja con verduras" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Miércoles:</label>
+      <input type="text" id="in-miercoles" value="Tortitas de papa con atún y verduras" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Jueves:</label>
+      <input type="text" id="in-jueves" value="Huevos a la mexicana con calabacitas" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Viernes:</label>
+      <input type="text" id="in-viernes" value="Tacos de carne asada con ensalada" oninput="actualizar()">
+    </div>
+
+    <div class="form-group">
+      <label>Cuota de Recuperación ($):</label>
+      <input type="text" id="in-cuota" value="15" oninput="actualizar()">
+    </div>
+
+    <button onclick="descargarImagen()">Generar e Imprimir Imagen</button>
+  </div>
+
+  <div class="canvas-container" id="menu-card">
+    <div class="header">
+      <div class="logo">DIF</div>
+      <div class="date-box">
+        <div class="subtitle">SEMANA DEL</div>
+        <span id="out-semana">31 DE AGOSTO<br>AL 4 DE SEPTIEMBRE</span>
+      </div>
+    </div>
+
+    <div class="main-title">DESAYUNOS ESCOLARES</div>
+
+    <div class="days-list">
+      <div class="day-row">
+        <div class="day-badge bg-lunes">LUNES</div>
+        <div class="day-content" id="out-lunes">Sopa de fideo con verduras</div>
+      </div>
+      <div class="day-row">
+        <div class="day-badge bg-martes">MARTES</div>
+        <div class="day-content" id="out-martes">Torta de huevo con salsa roja con verduras</div>
+      </div>
+      <div class="day-row">
+        <div class="day-badge bg-miercoles">MIÉRCOLES</div>
+        <div class="day-content" id="out-miercoles">Tortitas de papa con atún y verduras</div>
+      </div>
+      <div class="day-row">
+        <div class="day-badge bg-jueves">JUEVES</div>
+        <div class="day-content" id="out-jueves">Huevos a la mexicana con calabacitas</div>
+      </div>
+      <div class="day-row">
+        <div class="day-badge bg-viernes">VIERNES</div>
+        <div class="day-content" id="out-viernes">Tacos de carne asada con ensalada</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="footer-note">El desayuno se sirve con bebida y fruta</div>
+      <div class="fee-container">
+        <div class="fee-label">CUOTA DE RECUPERACIÓN</div>
+        <div class="fee-amount" id="out-cuota">$15</div>
+        <div class="fee-unit">POR NIÑO</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function actualizar() {
+      // Actualizar texto de la semana formateado con salto de línea si incluye "AL"
+      let semanaTexto = document.getElementById('in-semana').value;
+      if (semanaTexto.toUpperCase().includes(' AL ')) {
+        semanaTexto = semanaTexto.toUpperCase().replace(' AL ', '<br>AL ');
+      }
+      document.getElementById('out-semana').innerHTML = semanaTexto;
+
+      // Actualizar días
+      document.getElementById('out-lunes').innerText = document.getElementById('in-lunes').value;
+      document.getElementById('out-martes').innerText = document.getElementById('in-martes').value;
+      document.getElementById('out-miercoles').innerText = document.getElementById('in-miercoles').value;
+      document.getElementById('out-jueves').innerText = document.getElementById('in-jueves').value;
+      document.getElementById('out-viernes').innerText = document.getElementById('in-viernes').value;
+
+      // Actualizar cuota
+      const cuota = document.getElementById('in-cuota').value;
+      document.getElementById('out-cuota').innerText = cuota.startsWith('$') ? cuota : '$' + cuota;
+    }
+
+    function descargarImagen() {
+      const elemento = document.getElementById('menu-card');
+      html2canvas(elemento, { scale: 2 }).then(canvas => {
+        const enlace = document.createElement('a');
+        enlace.download = 'desayunos_escolares.png';
+        enlace.href = canvas.toDataURL('image/png');
+        enlace.click();
+      });
+    }
+  </script>
+</body>
+</html>
